@@ -1,5 +1,5 @@
+from langgraph.prebuilt import create_react_agent
 from datetime import date
-from langchain_core.messages import ToolMessage
 from langchain_core.tools import tool
 import os
 from dotenv import load_dotenv
@@ -73,10 +73,12 @@ def calculate_age(date_of_birth: str) -> str:
     except ValueError:
         return "Invalid date. Please use YYYY-MM-DD."
 tools = [calculate_age, web_search]
-llm_with_tools = llm.bind_tools(tools)
-print(calculate_age.invoke({"date_of_birth": "1995-06-15"}))
-
+agent = create_react_agent(
+    model=llm,
+    tools=tools
+)
 # Interactive medical assistant
+
 print("\nMEDICAL INFORMATION ASSISTANT")
 print("Type 'exit' to stop.")
 
@@ -91,73 +93,43 @@ while True:
         print("Please enter a question.")
         continue
 
-    print("\n--- LOCAL DOCUMENT RESULTS ---")
-
     results = retriever.invoke(question)
 
     local_context = "\n".join(
         [result.page_content for result in results]
     )
 
-    print(local_context if local_context else "No relevant information found.")
-
-    print("\n--- GEMINI MEDICAL ASSISTANT ---")
-
     prompt = f"""
-    You are an agentic medical information assistant.
+    You are a helpful medical information assistant.
 
-    You have access to two tools:
-    1. calculate_age: You MUST use this tool when someone asks
-       for an age calculation or provides a date of birth.
-       Use YYYY-MM-DD format.
-    2. Web search: Use the web search tool when current
-       information or external information is needed.
-
-    Use the health guide information to answer relevant
-    health questions.
+    Use the health guide information below when relevant.
+    Use calculate_age for age calculations.
+    Use web search when current information is needed.
 
     Do not diagnose or prescribe medication.
+    If the information is insufficient, say so.
+    Encourage users to consult qualified healthcare professionals.
 
     User question: {question}
 
     Health guide information:
     {local_context}
     """
-
     try:
-        response = llm_with_tools.invoke(prompt)
-        if response.tool_calls:
-            messages = [("user", prompt), response]
+        result = agent.invoke({
+            "messages": [("user", prompt)]
+        })
 
-            tool_map = {tool.name: tool for tool in tools}
+        print("\n--- ASSISTANT RESPONSE ---")
 
-            for tool_call in response.tool_calls:
-                selected_tool = tool_map[tool_call["name"]]
-                result = selected_tool.invoke(tool_call["args"])
+        answer = result["messages"][-1].content
 
-                print(f"\nTool used: {tool_call['name']}")
-                print("Tool result:", result)
-
-                messages.append(
-                    ToolMessage(
-                        content=str(result),
-                        tool_call_id=tool_call["id"]
-                    )
-                )
-
-            final_response = llm.invoke(messages)
-
-        else:
-            final_response = response
-
-        print("\nAssistant response:")
-
-        if isinstance(final_response.content, list):
-            for item in final_response.content:
+        if isinstance(answer, list):
+            for item in answer:
                 if item.get("type") == "text":
                     print(item.get("text", ""))
         else:
-            print(final_response.content)
+            print(answer)
 
     except Exception as e:
-        print("Gemini response unavailable:", e)
+        print("Assistant unavailable:", e)
