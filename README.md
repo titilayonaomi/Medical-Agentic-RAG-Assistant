@@ -1,30 +1,41 @@
 # Medical Agentic RAG Assistant
 
 ## Project Overview
-This project is an AI-powered medical information assistant built with Python, Gemini, LangChain, and Retrieval-Augmented Generation (RAG).
 
-It retrieves relevant information from a local health guide and uses Gemini to generate helpful responses. It also uses tools for age calculation and web searches.
+The Medical Agentic RAG Assistant is an AI-powered application developed with Python, Google Gemini, LangChain, and LangGraph.
+
+The assistant provides general health information by retrieving relevant content from a local health guide. It also uses tools to calculate a person's age and search the web for additional information when needed.
+
+The project demonstrates how Retrieval-Augmented Generation (RAG), AI agents, and tool calling can work together to provide helpful responses.
 
 ## Features
-- Retrieves information from a local health guide.
-- Generates responses using Google's Gemini model.
-- Calculates a person's age from their date of birth.
-- Searches the web for current information using Tavily.
-- Provides general medical information and does not diagnose or prescribe medication.
+
+- **Document Retrieval:** Retrieves relevant information from a local health guide (`health_guide.txt`).
+- **AI-Powered Responses:** Uses Google's Gemini model to generate responses.
+- **Age Calculator:** Calculates a person's age from their date of birth.
+- **Web Search:** Uses Tavily Search to find additional information when needed.
+- **Agentic Tool Use:** Uses LangGraph to enable the AI agent to select and use available tools.
+- **Health Safety:** Provides general health information and does not diagnose medical conditions or prescribe medication.
 
 ## Technologies Used
+
 - Python
 - LangChain
+- LangGraph
 - Google Gemini
 - ChromaDB
 - Tavily Search
 - Retrieval-Augmented Generation (RAG)
+- Vector Embeddings
 
 ## Project Structure
+
 ```text
-Medical_Agentic_RAG/
+Medical-Agentic-RAG-Assistant/
+│
 ├── Data/
 │   └── health_guide.txt
+│
 ├── medical_assistant.py
 ├── requirements.txt
 ├── .env.example
@@ -32,23 +43,68 @@ Medical_Agentic_RAG/
 └── README.md
 ```
 
-## Setup Instructions
-1. Clone or download this repository.
-2. Create and activate a Python virtual environment.
-3. Install dependencies using:
+## Installation and Setup
 
-   `pip install -r requirements.txt`
+### 1. Clone the repository
 
-4. Create a `.env` file using `.env.example` as a guide.
-5. Add your Gemini and Tavily API keys to `.env`.
-6. Run the application:
+```bash
+git clone https://github.com/titilayaonaomi/Medical-Agentic-RAG-Assistant.git
+```
 
-   `python medical_assistant.py`
+### 2. Navigate into the project folder
 
-## Usage
-Enter a health-related question in the terminal. The assistant retrieves relevant information, generates a response, and can use available tools when needed.
+```bash
+cd Medical-Agentic-RAG-Assistant
+```
 
-Type `exit` to stop the application.
+### 3. Create and activate a virtual environment
+
+```bash
+python -m venv venv
+```
+
+On Windows PowerShell:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### 4. Install the required packages
+
+```bash
+pip install -r requirements.txt
+```
+
+### 5. Configure API keys
+
+Create a `.env` file in the project folder using `.env.example` as a guide.
+
+Add your API keys:
+
+```text
+GEMINI_API_KEY=your_gemini_api_key
+TAVILY_API_KEY=your_tavily_api_key
+```
+
+Do not upload your actual `.env` file or API keys to GitHub.
+
+### 6. Run the application
+
+```bash
+python medical_assistant.py
+```
+
+## Example Capabilities
+
+The assistant can:
+
+- Answer general questions using information retrieved from the health guide.
+- Calculate age using a date of birth.
+- Search the web for additional information when required.
 
 ## Disclaimer
-This project provides general health information for educational purposes only. It is not a substitute for professional medical advice, diagnosis, or treatment.
+
+This application is for educational and informational purposes only. It is not a substitute for professional medical advice, diagnosis, or treatment. Users should consult qualified healthcare professionals for personal medical concerns.
+
+**Titilayo Naomi**
+
